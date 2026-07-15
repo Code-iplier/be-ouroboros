@@ -76,6 +76,7 @@ async def seed_database():
                         WHERE NOT EXISTS (SELECT 1 FROM institutions WHERE name = %s)
                     """
                     import uuid
+
                     inst_id = str(uuid.uuid4())
                     await cur.execute(
                         query,

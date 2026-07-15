@@ -56,26 +56,31 @@ class Settings(BaseSettings):
     def get_db_host(self) -> str:
         """Get database host from environment or config."""
         import os
+
         return os.getenv("MYSQL_HOST", self.DB_HOST)
 
     def get_db_name(self) -> str:
         """Get database name from environment or config."""
         import os
+
         return os.getenv("MYSQL_DATABASE", self.DB_NAME)
 
     def get_db_user(self) -> str:
         """Get database user from environment or config."""
         import os
+
         return os.getenv("MYSQL_USER", self.DB_USERNAME)
 
     def get_db_password(self) -> str:
         """Get database password from environment or config."""
         import os
+
         return os.getenv("MYSQL_PASSWORD", self.DB_PASSWORD)
 
     def get_db_port(self) -> int:
         """Get database port from environment or config."""
         import os
+
         val = os.getenv("MYSQL_PORT")
         return int(val) if val is not None else self.DB_PORT
 

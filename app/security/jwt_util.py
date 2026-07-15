@@ -1,5 +1,6 @@
 """JWT token generation and validation (RS256)."""
 
+import hashlib
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
@@ -115,7 +116,7 @@ class JWTUtil:
 
     def get_jti_hash(self, token: str) -> str:
         """Extract and hash the JTI claim for session management."""
-        import hashlib
+
         claims = jwt.decode(
             token,
             options={"verify_signature": False},

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate RSA key pair for JWT RS256 signing."""
 
+from cryptography.hazmat.backends import default_backend
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
-from cryptography.hazmat.backends import default_backend
 
 
 def generate_jwt_keys():

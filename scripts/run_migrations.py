@@ -76,6 +76,7 @@ async def run_migrations():
         raise
     finally:
         from app.core.database import close_pool
+
         await close_pool()
 
 
