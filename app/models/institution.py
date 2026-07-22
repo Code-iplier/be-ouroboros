@@ -18,6 +18,7 @@ class InstitutionCreateRequest(BaseModel):
     website: Optional[str] = Field(None, examples=["https://www.iitb.ac.in"])
     college_type: str = Field(..., examples=["Government"])
     affiliation: Optional[str] = Field(None, examples=["Deemed University"])
+    university_name: Optional[str] = Field(None, max_length=255, examples=["Indian Institute of Technology Bombay"])
     placement_rate: Optional[float] = Field(None, examples=[95.5])
     average_package: Optional[float] = Field(None, examples=[18.5])
     student_count: Optional[int] = Field(None, examples=[5000])
@@ -29,6 +30,7 @@ class InstitutionUpdateRequest(BaseModel):
 
     name: Optional[str] = Field(None, min_length=1, max_length=255)
     acronym: Optional[str] = Field(None, max_length=50)
+    university_name: Optional[str] = Field(None, max_length=255)
     placement_rate: Optional[float] = Field(None)
     average_package: Optional[float] = Field(None)
     student_count: Optional[int] = Field(None)
@@ -48,9 +50,9 @@ class InstitutionResponse(BaseModel):
     website: Optional[str] = None
     ranking_score: float = Field(...)
     rank_position: int = Field(...)
-    ntrf_ranking: Optional[int] = None
     college_type: str = Field(...)
     affiliation: Optional[str] = None
+    university_name: Optional[str] = None
     placement_rate: Optional[float] = None
     average_package: Optional[float] = None
     student_count: Optional[int] = None

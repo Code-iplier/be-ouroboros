@@ -27,6 +27,7 @@ class InstitutionRepository:
         acronym: Optional[str] = None,
         website: Optional[str] = None,
         affiliation: Optional[str] = None,
+        university_name: Optional[str] = None,
         placement_rate: Optional[float] = None,
         average_package: Optional[float] = None,
         student_count: Optional[int] = None,
@@ -37,9 +38,9 @@ class InstitutionRepository:
         query = """
             INSERT INTO institutions 
             (id, name, acronym, state_id, district, city, established_year, website, 
-             college_type, affiliation, placement_rate, average_package, 
+             college_type, affiliation, university_name, placement_rate, average_package, 
              student_count, faculty_count, ranking_score, rank_position)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 0.0, 999999)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 0.0, 999999)
         """
 
         async with self.pool.acquire() as conn:
@@ -57,6 +58,7 @@ class InstitutionRepository:
                         website,
                         college_type,
                         affiliation,
+                        university_name,
                         placement_rate,
                         average_package,
                         student_count,
@@ -71,8 +73,9 @@ class InstitutionRepository:
         """Get institution by ID."""
         query = """
             SELECT id, name, acronym, state_id, district, city, established_year,
-                   website, ranking_score, rank_position, ntrf_ranking, college_type,
-                   affiliation, placement_rate, average_package, student_count, faculty_count,
+                   website, ranking_score, rank_position, college_type,
+                   affiliation, university_name, placement_rate, average_package,
+                   student_count, faculty_count,
                    course_count, review_count, verified_review_count, avg_rating,
                    is_active, created_at, updated_at
             FROM institutions WHERE id = %s AND is_active = TRUE AND deleted_at IS NULL
@@ -103,8 +106,9 @@ class InstitutionRepository:
 
         list_query = f"""
             SELECT id, name, acronym, state_id, district, city, established_year,
-                   website, ranking_score, rank_position, ntrf_ranking, college_type,
-                   affiliation, placement_rate, average_package, student_count, faculty_count,
+                   website, ranking_score, rank_position, college_type,
+                   affiliation, university_name, placement_rate, average_package,
+                   student_count, faculty_count,
                    course_count, review_count, verified_review_count, avg_rating,
                    is_active, created_at, updated_at
             FROM institutions
@@ -140,8 +144,9 @@ class InstitutionRepository:
 
         search_query = """
             SELECT id, name, acronym, state_id, district, city, established_year,
-                   website, ranking_score, rank_position, ntrf_ranking, college_type,
-                   affiliation, placement_rate, average_package, student_count, faculty_count,
+                   website, ranking_score, rank_position, college_type,
+                   affiliation, university_name, placement_rate, average_package,
+                   student_count, faculty_count,
                    course_count, review_count, verified_review_count, avg_rating,
                    is_active, created_at, updated_at
             FROM institutions
@@ -170,6 +175,7 @@ class InstitutionRepository:
         institution_id: str,
         name: Optional[str] = None,
         acronym: Optional[str] = None,
+        university_name: Optional[str] = None,
         placement_rate: Optional[float] = None,
         average_package: Optional[float] = None,
         student_count: Optional[int] = None,
@@ -185,6 +191,9 @@ class InstitutionRepository:
         if acronym is not None:
             updates.append("acronym = %s")
             params.append(acronym)
+        if university_name is not None:
+            updates.append("university_name = %s")
+            params.append(university_name)
         if placement_rate is not None:
             updates.append("placement_rate = %s")
             params.append(placement_rate)
