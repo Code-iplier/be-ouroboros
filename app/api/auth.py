@@ -14,10 +14,15 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
     "/signup",
     response_model=MessageResponse,
     status_code=status.HTTP_201_CREATED,
-    responses={409: {"model": ErrorResponse}},
+    summary="Register a new user",
+    description="Create a new user account with email, password, and full name. "
+    "Email must be unique. Password must be at least 8 characters with uppercase, "
+    "lowercase, digit, and special character.",
+    responses={
+        409: {"model": ErrorResponse, "description": "Email already registered"},
+    },
 )
 async def signup(request: SignupRequest, auth_service: AuthService = Depends(lambda: AuthService())):
-    """Register a new user."""
     result = await auth_service.signup(
         email=request.email,
         password=request.password,
@@ -29,10 +34,14 @@ async def signup(request: SignupRequest, auth_service: AuthService = Depends(lam
 @router.post(
     "/login",
     response_model=TokenResponse,
-    responses={401: {"model": ErrorResponse}},
+    summary="Login and get tokens",
+    description="Authenticate with email and password. Returns a short-lived access token "
+    "(15 min by default) and a long-lived refresh token (7 days by default).",
+    responses={
+        401: {"model": ErrorResponse, "description": "Invalid email or password"},
+    },
 )
 async def login(request: LoginRequest, auth_service: AuthService = Depends(lambda: AuthService())):
-    """Login and get access token."""
     result = await auth_service.login(email=request.email, password=request.password)
     return {
         "access_token": result["access_token"],
@@ -51,21 +60,37 @@ async def login(request: LoginRequest, auth_service: AuthService = Depends(lambd
     }
 
 
-@router.post("/refresh")
+@router.post(
+    "/refresh",
+    response_model=TokenResponse,
+    summary="Refresh access token",
+    description="Exchange a valid refresh token for a new access token. "
+    "The refresh token is not rotated — use the same refresh token until it expires.",
+    responses={
+        401: {"model": ErrorResponse, "description": "Invalid or expired refresh token"},
+    },
+)
 async def refresh_token(
     refresh_token: str,
     auth_service: AuthService = Depends(lambda: AuthService()),
 ):
-    """Refresh access token."""
     result = await auth_service.refresh_token(refresh_token)
     return result
 
 
-@router.get("/me", response_model=UserResponse)
+@router.get(
+    "/me",
+    response_model=UserResponse,
+    summary="Get current user profile",
+    description="Returns the profile of the currently authenticated user. " "Requires a valid Bearer access token.",
+    responses={
+        401: {"model": ErrorResponse, "description": "Not authenticated or token expired"},
+        404: {"model": ErrorResponse, "description": "User not found"},
+    },
+)
 async def get_current_user_profile(
     user_id: str = Depends(get_current_user_id),
     auth_service: AuthService = Depends(lambda: AuthService()),
 ):
-    """Get current user profile."""
     user = await auth_service.get_current_user(user_id)
     return UserResponse(**user)
