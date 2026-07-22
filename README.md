@@ -203,7 +203,6 @@ Engineering colleges — the core table.
 | `website` | VARCHAR(255) NULL | Official college website |
 | `ranking_score` | DECIMAL(5,2) DEFAULT 0.0 | 0-100 |
 | `rank_position` | INT DEFAULT 999999 | |
-| `nirf_ranking` | INT NULL | NIRF ranking |
 | `college_type` | ENUM NOT NULL | Government, Private, Deemed, Central |
 | `affiliation` | VARCHAR(100) NULL | University/board affiliation |
 | `university_name` | VARCHAR(255) NULL | Parent/granting university |
@@ -428,7 +427,7 @@ source venv/bin/activate        # Linux/macOS
 pip install -r requirements-dev.txt
 
 # 4. Configure environment
-cp .env .env
+cp .env.example .env
 # Edit .env with DB credentials and JWT keys
 
 # 5. Generate JWT keys
@@ -445,8 +444,10 @@ mysql -u root -p engineering_colleges_db < migrations/003_populate_states.sql
 mysql -u root -p engineering_colleges_db < migrations/004_add_cutoffs_and_university.sql
 mysql -u root -p engineering_colleges_db < migrations/005_move_rankings.sql
 
-# 8. (Optional) Seed sample data
+# 8. (Optional) Seed sample data (10 institutions, 20 rankings, 5 users, 25 reviews)
 python scripts/seed_database.py
+# Windows: set PYTHONPATH first
+# $env:PYTHONPATH="."; python scripts\seed_database.py
 
 # 9. Start server
 python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
@@ -471,6 +472,17 @@ docker-compose down
 # Stop + delete data
 docker-compose down -v
 ```
+
+## Seed Data
+
+Running `python scripts/seed_database.py` populates the database with realistic sample data:
+
+- **10 institutions** — IITs (Bombay, Delhi, Madras, Kanpur, Kharagpur, Roorkee), NIT Trichy, BITS Pilani, VIT, IIIT Hyderabad
+- **20 rankings** — NIRF, QS World, and Times of India rankings for 2024 and 2025
+- **5 users** — seed accounts with password `Password123!` (rahul@, priya@, arjun@, sneha@, amit@)
+- **25 reviews** — mix of authenticated (linked to seed users, marked verified) and anonymous reviews with category ratings
+
+All seed queries are idempotent (`WHERE NOT EXISTS`) — safe to re-run.
 
 ## Environment Variables
 
